@@ -1,14 +1,34 @@
-import { Button } from "@/src/components/ui/button";
+"use client"
+
+import { Button } from "@/components/ui/button";
+import { authClient } from "@/lib/auth-client";
 import Link from "next/link";
 
 export default function Home() {
+    const { data: session, isPending: loading } = authClient.useSession();
+
+    if (loading) return <div>Loading...</div>;
+
     return (
-        <div className="max-w-md mx-auto p-4">
+        <div className="max-w-md mx-auto px-4 py-6">
             <div className="text-center space-y-4">
-                <h1 className="text-3xl font-bold">Hello there</h1>
-                <Button asChild size="lg">
-                    <Link href="/auth/login">Sign In / Sign Up</Link>
-                </Button>
+                {session === null ? (
+                    <>
+                        <h1 className="text-3xl font-bold">Hello there</h1>
+                        <Button asChild size="lg">
+                            <Link href="/auth/login">Sign In / Sign Up</Link>
+                        </Button>
+
+                    </>
+                ) : (
+                    <>
+                        <h1 className="text-3xl font-bold">Welcome {session.user.name}</h1>
+                        {/* TODO: add loading states */}
+                        <Button size="lg" variant="destructive" onClick={() => authClient.signOut()}>
+                            Sign Out
+                        </Button>
+                    </>
+                )}
             </div>
         </div>
     );
